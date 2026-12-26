@@ -3,11 +3,15 @@
 
 Name:           dde-services
 Version:        6.3.2
-Release:        0.1.20261225git%{shortcommit}%{?dist}
+Release:        0.1.20261225git%{shortcommit}%{?dist}.aurora1
 Summary:        DDE system and session service plugins
 License:        GPL-3.0-or-later AND LGPL-3.0-or-later AND MIT
 URL:            https://github.com/Fedora-Remix-DDE/dde-services
 Source0:        %{url}/archive/%{commit}/dde-services-%{commit}.tar.gz
+# aurora-silicon-dde: brightness keys on a Treeland that only has treeland_output_manager_v2
+Patch100:       https://raw.githubusercontent.com/jhenrique09/Deepin-Desktop-Environment/refs/heads/aurora/dde-services/aurora-0001-shortcut-port-brightness-keys-to-output-manager-v2.patch
+# aurora-silicon-dde: same port for the power saving brightness drop in the session power plugin
+Patch101:       https://raw.githubusercontent.com/jhenrique09/Deepin-Desktop-Environment/refs/heads/aurora/dde-services/aurora-0002-power-port-brightness-control-to-output-manager-v2.patch
 
 BuildRequires:  cmake
 BuildRequires:  gcc-c++
@@ -27,7 +31,7 @@ BuildRequires:  cmake(Dtk6Core)
 BuildRequires:  cmake(Dtk6Gui)
 BuildRequires:  cmake(Dtk6Widget)
 BuildRequires:  cmake(Dtk6DConfig)
-BuildRequires:  cmake(TreelandProtocols) >= 0.7.0
+BuildRequires:  cmake(TreelandProtocols) >= 0.8.0
 BuildRequires:  pkgconfig(treeland-protocols)
 BuildRequires:  cmake(deepin-qdbus-service)
 BuildRequires:  dbus-daemon
@@ -70,7 +74,7 @@ Requires:       %{name}%{?_isa} = %{version}-%{release}
 This package contains the DdeShortcutI18n CMake module.
 
 %prep
-%autosetup -n dde-services-%{commit}
+%autosetup -p1 -n dde-services-%{commit}
 
 %build
 %cmake -GNinja -DENABLE_COVERAGE=OFF
