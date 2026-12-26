@@ -4,13 +4,27 @@
 
 Name:           dde-wlroots
 Version:        0.20.2
-Release:        16.20261225git%{shortcommit}%{?dist}
+Release:        16.20261225git%{shortcommit}%{?dist}.aurora3
 Summary:        Static wlroots build for Treeland and Waylib
 License:        MIT AND (Apache-2.0 OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only)
 URL:            https://github.com/Fedora-Remix-DDE/dde-wlroots-enhanced
 Source0:        %{url}/archive/%{commit}/dde-wlroots-enhanced-%{commit}.tar.gz
 Patch0:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/dde-wlroots/01-relax-pixman.patch
 Patch1:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/dde-wlroots/02-pnpids-no-heredoc.patch
+# aurora-silicon-dde: night light on CRTCs with a color matrix but no gamma LUT
+# (Apple Silicon display coprocessor). 0001 is wlroots commit 3a4773d8, not in
+# a release yet; 0002 programs the CRTC CTM for matrix color transforms.
+Patch100:       https://raw.githubusercontent.com/jhenrique09/Deepin-Desktop-Environment/refs/heads/aurora/dde-wlroots/aurora-0001-backend-drm-skip-legacy-gamma-on-crtcs-without-it.patch
+Patch101:       https://raw.githubusercontent.com/jhenrique09/Deepin-Desktop-Environment/refs/heads/aurora/dde-wlroots/aurora-0002-backend-drm-program-crtc-ctm-for-matrix-color-transforms.patch
+# aurora-silicon-dde: Vulkan renderer where the display device has no render
+# node (GPU and display controller are separate DRM devices). Backport of
+# wlroots commits f141edcd and 21f27f5e, not in a release yet.
+Patch102:       https://raw.githubusercontent.com/jhenrique09/Deepin-Desktop-Environment/refs/heads/aurora/dde-wlroots/aurora-0003-render-vulkan-add-support-for-split-render-display-devices.patch
+Patch103:       https://raw.githubusercontent.com/jhenrique09/Deepin-Desktop-Environment/refs/heads/aurora/dde-wlroots/aurora-0004-render-vulkan-free-drmdevice-in-platform-bus-match-path.patch
+# aurora-silicon-dde: mode lists that change while the output stays connected,
+# like the one of the internal panel when the notch is hidden or shown.
+Patch104:       https://raw.githubusercontent.com/jhenrique09/Deepin-Desktop-Environment/refs/heads/aurora/dde-wlroots/aurora-0005-output-management-v1-follow-a-mode-list-that-shrinks.patch
+Patch105:       https://raw.githubusercontent.com/jhenrique09/Deepin-Desktop-Environment/refs/heads/aurora/dde-wlroots/aurora-0006-backend-drm-pick-up-mode-list-changes-of-connected-outputs.patch
 
 BuildRequires:  cmake
 BuildRequires:  gcc
@@ -75,6 +89,14 @@ build Treeland and Waylib.  There is no dde-wlroots shared library.
 %install
 %cmake_install
 
+%check
+# Fixed-point conversion of the CRTC color matrix (Patch101)
+%{__cc} %{optflags} -std=c11 -Iinclude $(pkg-config --cflags libdrm) \
+    -o test_drm_ctm test/test_drm_ctm.c %{?build_ldflags} -lm
+./test_drm_ctm
+# Mode lists that change at run time (Patch104 and Patch105)
+sh test/run-mode-tests.sh %{_vpath_builddir} %{optflags} %{?build_ldflags}
+
 %files
 %license LICENSE
 %doc README.md
@@ -87,6 +109,26 @@ build Treeland and Waylib.  There is no dde-wlroots shared library.
 %{_libdir}/pkgconfig/dde-wlroots.pc
 
 %changelog
+* Sat Dec 26 2026 aurora-silicon-dde <noreply@invalid> - 0.20.2-16.20261225git48a2276.aurora3
+- Pick up a mode list that changes while the output stays connected: the
+  DRM backend brings wlr_output.modes in line with the kernel on every scan
+  and sends request_state with the preferred mode when that is another one
+  or the current mode is gone. Needed for switching the notch area of the
+  internal panel of Apple Silicon laptops in a running session.
+- Retire withdrawn modes in wlr-output-management-unstable-v1, and no
+  longer disconnect a client that still uses one.
+
+* Sat Dec 26 2026 aurora-silicon-dde <noreply@invalid> - 0.20.2-16.20261225git48a2276.aurora2
+- Program the CTM property of the CRTC for matrix color transforms in the
+  DRM backend, so that a compositor can apply a color temperature on
+  hardware with a color matrix and no gamma LUT (Apple Silicon). Backport
+  wlroots 3a4773d8, without which a color transform commit on a CRTC with
+  no gamma support fails the whole atomic commit.
+- Backport wlroots f141edcd and 21f27f5e: the Vulkan renderer falls back to
+  a physical device on the platform bus when the display device has no
+  render node, so it is created on split render/display hardware without
+  WLR_RENDER_DRM_DEVICE.
+
 * Fri Dec 25 2026 mozixun <mozixun@fedoraproject.org> - 0.20.2-16.20261225git48a2276
 - Rebase onto linuxdeepin/dde-wlroots bb17fc4d (0.20.2.3 plus the XWayland
   allowed-actions API): adopt wlr_xwayland_surface_set_allowed_actions,
