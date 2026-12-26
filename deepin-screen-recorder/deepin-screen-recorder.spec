@@ -1,6 +1,6 @@
 Name:           deepin-screen-recorder
 Version:        6.7.4
-Release:        4%{?dist}
+Release:        4%{?dist}.aurora2
 Summary:        Screen capture and recording tool for the Deepin desktop
 License:        GPL-3.0-or-later AND LGPL-3.0-or-later AND MIT AND CC-BY-4.0 AND CC0-1.0
 URL:            https://github.com/linuxdeepin/deepin-screen-recorder
@@ -9,6 +9,19 @@ Patch0:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Deskto
 Patch1:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/deepin-screen-recorder/03-use-system-libs.patch
 Patch2:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/deepin-screen-recorder/04-fix-desktop-entry.patch
 Patch3:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/deepin-screen-recorder/05-drop-x86-multiarch-includes.patch
+# Backport of upstream 05be16b (in 6.7.5): keep the screenshot daemon from
+# owning com.deepin.ScreenRecorder while idle, so the dock Record entry
+# can activate a recording session on Treeland.
+Patch100:       https://raw.githubusercontent.com/jhenrique09/Deepin-Desktop-Environment/refs/heads/aurora/deepin-screen-recorder/aurora-0001-backport-repair-treeland-recording-session-lifecycle.patch
+# FFmpeg in Fedora has no libx264: let the Treeland recorder pick an encoder
+# that works (libopenh264, then mpeg4) instead of failing to record.
+Patch101:       https://raw.githubusercontent.com/jhenrique09/Deepin-Desktop-Environment/refs/heads/aurora/deepin-screen-recorder/aurora-0002-record-fall-back-when-ffmpeg-has-no-libx264.patch
+# The dock timer could not stop a Treeland recording on aarch64: it wrote the
+# legacy stopRecord.txt file instead of calling stopRecord over D-Bus.
+Patch102:       https://raw.githubusercontent.com/jhenrique09/Deepin-Desktop-Environment/refs/heads/aurora/deepin-screen-recorder/aurora-0003-recordtime-stop-over-dbus-even-on-wayland.patch
+# Outside Deepin the audio service was never initialized, so recordings had
+# no system audio.
+Patch103:       https://raw.githubusercontent.com/jhenrique09/Deepin-Desktop-Environment/refs/heads/aurora/deepin-screen-recorder/aurora-0004-utils-treat-every-qt6-build-as-v23.patch
 
 BuildRequires:  gcc-c++
 BuildRequires:  make
