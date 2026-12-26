@@ -1,10 +1,13 @@
 Name:           dde-polkit-agent
 Version:        6.0.25
-Release:        3%{?dist}
+Release:        3%{?dist}.aurora1
 Summary:        PolicyKit authentication agent for DDE
 License:        GPL-3.0-or-later
 URL:            https://github.com/linuxdeepin/dde-polkit-agent
 Source0:        %{url}/archive/%{version}/dde-polkit-agent-%{version}.tar.gz
+
+# aurora-silicon-dde: show the PAM messages (fingerprint reader) in a wrapping label, translated
+Patch100:       https://raw.githubusercontent.com/jhenrique09/Deepin-Desktop-Environment/refs/heads/aurora/dde-polkit-agent/aurora-0001-show-pam-messages-in-a-label-and-translate-them.patch
 
 BuildRequires:  cmake
 BuildRequires:  gcc-c++
