@@ -58,6 +58,8 @@ provided by the separately packaged `deepin-ocr`; it does not use UOS AI.
 
 Packaged as `deepin-screen-recorder 6.7.4-4.aurora2`. Screen recording in a Treeland session. `aurora-0001` is a backport of upstream commit 05be16b, which is newer than 6.7.4.
 
+The four patches are proposed to the Remix as [Fedora-Remix-DDE/Deepin-Desktop-Environment#3](https://github.com/Fedora-Remix-DDE/Deepin-Desktop-Environment/pull/3).
+
 ### Patch100: [`aurora-0001-backport-repair-treeland-recording-session-lifecycle.patch`](aurora-0001-backport-repair-treeland-recording-session-lifecycle.patch)
 
 **fix: repair Treeland recording session lifecycle**

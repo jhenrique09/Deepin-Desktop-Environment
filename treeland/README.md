@@ -111,7 +111,7 @@ Packaged as `treeland 0.12.6-4.20261226git.aurora7`. Brightness of a panel that 
 
 Build `ddm` and `dde-wlroots` from this branch first: the spec needs `ddm-devel(fingerprint-unlock)` and the `.aurora3` dde-wlroots, which is linked statically.
 
-`aurora-0002` and the rounding part of `aurora-0001` are proposed upstream as [linuxdeepin/treeland#1919](https://github.com/linuxdeepin/treeland/pull/1919).
+`aurora-0002` and the rounding part of `aurora-0001` are proposed upstream as [linuxdeepin/treeland#1919](https://github.com/linuxdeepin/treeland/pull/1919), `aurora-0301` as [#1920](https://github.com/linuxdeepin/treeland/pull/1920).
 
 ### Patch100: [`aurora-0001-output-apply-backlight-brightness-without-gamma-lut.patch`](aurora-0001-output-apply-backlight-brightness-without-gamma-lut.patch)
 

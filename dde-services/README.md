@@ -43,7 +43,7 @@ master `98ba3a6` (6.3.2); the package carries no local patches.
 
 Packaged as `dde-services 6.3.2-0.1.20261225git.aurora1`. Brightness keys and the brightness drop of the power saving mode in a Treeland session.
 
-Both patches are proposed upstream as [linuxdeepin/dde-services#260](https://github.com/linuxdeepin/dde-services/pull/260).
+Both patches are proposed upstream as [linuxdeepin/dde-services#260](https://github.com/linuxdeepin/dde-services/pull/260), and to the Remix as [Fedora-Remix-DDE/Deepin-Desktop-Environment#3](https://github.com/Fedora-Remix-DDE/Deepin-Desktop-Environment/pull/3).
 
 ### Patch100: [`aurora-0001-shortcut-port-brightness-keys-to-output-manager-v2.patch`](aurora-0001-shortcut-port-brightness-keys-to-output-manager-v2.patch)
 
