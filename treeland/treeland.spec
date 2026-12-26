@@ -5,12 +5,49 @@
 
 Name:           treeland
 Version:        0.12.6
-Release:        4.20261226git%{shortcommit}%{?dist}
+Release:        4.20261226git%{shortcommit}%{?dist}.aurora7
 Summary:        Wayland compositor for the Deepin desktop environment
 License:        (Apache-2.0 OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only) AND MIT AND CC0-1.0
 URL:            https://github.com/Fedora-Remix-DDE/treeland-enhanced
 Source0:        %{url}/archive/%{commit}/treeland-enhanced-%{commit}.tar.gz
 Patch0:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/treeland/03-fix-logo-resource-url.patch
+# aurora-silicon-dde: brightness on panels with a backlight but no gamma LUT.
+# 0001 accepts a backlight write that lands within one hardware step of the
+# request (it no longer accepts a brightness sent together with a color
+# temperature, despite its file name), 0002 finds the only backlight device,
+# 0003 maps the brightness through a perceptual curve.
+Patch100:       https://raw.githubusercontent.com/jhenrique09/Deepin-Desktop-Environment/refs/heads/aurora/treeland/aurora-0001-output-apply-backlight-brightness-without-gamma-lut.patch
+Patch101:       https://raw.githubusercontent.com/jhenrique09/Deepin-Desktop-Environment/refs/heads/aurora/treeland/aurora-0002-backlight-fix-single-backlight-heuristic.patch
+Patch102:       https://raw.githubusercontent.com/jhenrique09/Deepin-Desktop-Environment/refs/heads/aurora/treeland/aurora-0003-backlight-perceptual-curve-on-linear-backlights.patch
+# aurora-silicon-dde: square corners on popups and layer surfaces shown again
+Patch103:       https://raw.githubusercontent.com/jhenrique09/Deepin-Desktop-Environment/refs/heads/aurora/treeland/aurora-0004-surface-keep-decoration-radius-when-mapped-again.patch
+# aurora-silicon-dde: the Info key (evdev KEY_INFO) in compositor shortcuts
+Patch104:       https://raw.githubusercontent.com/jhenrique09/Deepin-Desktop-Environment/refs/heads/aurora/treeland/aurora-0005-seat-map-xf86info-keysym.patch
+# aurora-silicon-dde: magenta lines around a software cursor. 0006 clears the
+# rows and the column of a layer buffer that the viewport does not cover,
+# 0007 loads the cursor image for the scale of the output that shows it.
+Patch105:       https://raw.githubusercontent.com/jhenrique09/Deepin-Desktop-Environment/refs/heads/aurora/treeland/aurora-0006-renderer-clear-whole-target-on-full-render-region.patch
+Patch106:       https://raw.githubusercontent.com/jhenrique09/Deepin-Desktop-Environment/refs/heads/aurora/treeland/aurora-0007-cursor-load-image-for-the-scale-of-its-output.patch
+# aurora-silicon-dde: night light on outputs with a color matrix but no gamma
+# LUT. Needs the CTM support of dde-wlroots 0.20.2-16.*.aurora2, which is linked
+# statically; against a dde-wlroots without it this builds but changes nothing.
+Patch201:       https://raw.githubusercontent.com/jhenrique09/Deepin-Desktop-Environment/refs/heads/aurora/treeland/aurora-0201-output-apply-color-temperature-through-color-matrix.patch
+# aurora-silicon-dde: fingerprint or password on the lock screen. Needs the
+# fingerprint messages of the patched ddm (0.5.0-20.*.aurora1) at build time;
+# at run time the greeter only uses them with a ddm that advertises them, so
+# with an unpatched ddm the lock screen keeps asking for the password only.
+Patch202:       https://raw.githubusercontent.com/jhenrique09/Deepin-Desktop-Environment/refs/heads/aurora/treeland/aurora-0101-lockscreen-ask-ddm-for-a-fingerprint-conversation.patch
+# aurora-silicon-dde: follow a mode list that changes in a running session, like
+# the one of the internal panel when the notch is hidden or shown. Needs
+# dde-wlroots 0.20.2-16.*.aurora3, which reports the change; it is linked
+# statically. Against an older one this builds but changes nothing.
+Patch301:       https://raw.githubusercontent.com/jhenrique09/Deepin-Desktop-Environment/refs/heads/aurora/treeland/aurora-0301-output-choose-the-mode-again-when-the-mode-list-changes.patch
+# aurora-silicon-dde: a transient white point next to the color temperature of
+# an output, set through treeland_output_white_point_manager_v1. The
+# compositor shows the warmer of the two. Used by aurora-dde-whitepoint, which
+# follows the ambient light sensor. Needs Patch201. This is the patch of
+# staging/whitepoint with one hunk moved to apply after Patch301.
+Patch401:       https://raw.githubusercontent.com/jhenrique09/Deepin-Desktop-Environment/refs/heads/aurora/treeland/aurora-0401-output-transient-white-point.patch
 
 Provides:       bundled(waylib) = 0.6.13
 
@@ -45,8 +82,9 @@ BuildRequires:  cmake(Dtk6Core)
 BuildRequires:  cmake(Dtk6Declarative)
 BuildRequires:  cmake(Dtk6SystemSettings)
 BuildRequires:  cmake(DDM) >= 0.5.0
+BuildRequires:  ddm-devel(fingerprint-unlock)
 BuildRequires:  pkgconfig(dde-wlroots) >= 0.20.2
-BuildRequires:  dde-wlroots-devel >= 0.20.2-16
+BuildRequires:  dde-wlroots-devel >= 0.20.2-16.20261225git48a2276%{?dist}.aurora3
 BuildRequires:  cmake(TreelandProtocols) >= 0.9.0
 BuildRequires:  pkgconfig(libseat) >= 0.2.0
 BuildRequires:  pkgconfig(libudev)
@@ -133,6 +171,18 @@ environment.  It integrates with DDM for the greeter and lock screen.
 %install
 %cmake_install
 
+%check
+# Color temperature to color matrix conversion (Patch201) and how a white
+# point combines with it (Patch401). Header-only, so it is built on its own
+# instead of enabling the whole test suite.
+pushd tests/test_output_color
+$(pkg-config --variable=libexecdir Qt6Core)/moc main.cpp -o main.moc
+%{__cxx} %{optflags} -std=c++20 -fPIC -I. -I../../src/output \
+    $(pkg-config --cflags Qt6Test) -o test_output_color main.cpp \
+    %{?build_ldflags} $(pkg-config --libs Qt6Test)
+QT_QPA_PLATFORM=offscreen ./test_output_color
+popd
+
 %files
 %license LICENSES/
 %doc README.md
@@ -198,6 +248,64 @@ environment.  It integrates with DDM for the greeter and lock screen.
 #   dh_installsystemd --no-start --no-stop-on-upgrade
 
 %changelog
+* Sat Dec 26 2026 aurora-silicon-dde <noreply@invalid> - 0.12.6-4.20261226gitd8e57fe.aurora7
+- Unified build: .aurora6 plus the two changes that lived in variants of
+  .aurora5.ctm1.
+- Follow a mode list that changes while an output stays connected, so that
+  hiding or showing the notch area of the internal panel takes effect in the
+  running session (.aurora5.ctm1.notch1). Build against dde-wlroots
+  0.20.2-16.aurora3, which reports the change.
+- Add a transient white point for the outputs, set through the new
+  treeland_output_white_point_manager_v1 protocol and shown together with
+  the color temperature (.aurora5.ctm1.wp1). For aurora-dde-whitepoint.
+
+* Sat Dec 26 2026 aurora-silicon-dde <noreply@invalid> - 0.12.6-4.20261226gitd8e57fe.aurora6
+- Combined build: the night light through the color matrix of .aurora5.ctm1
+  (unchanged, against dde-wlroots 0.20.2-16.aurora2) together with the
+  lock screen fingerprint of .aurora4.fp1, on top of the cursor fixes of
+  .aurora5.
+- Experimental: ask ddm for a fingerprint conversation while the lock screen
+  of an open session is shown, next to the unchanged password check.  Only
+  used with a ddm that advertises the fingerprint capability; the login
+  screen keeps asking for the password only.
+
+* Sat Dec 26 2026 aurora-silicon-dde <noreply@invalid> - 0.12.6-4.20261226gitd8e57fe.aurora5.ctm1
+- Apply the color temperature of an output through the color matrix (the
+  CTM property of the CRTC) when it has no gamma LUT, so that the night
+  light works on the built-in panel of Apple Silicon laptops. A request
+  with a color temperature, alone or together with a brightness, is applied
+  in full there instead of being rejected as unsupported. Outputs with a
+  gamma LUT, and outputs with neither, behave as before.
+- Build against dde-wlroots 0.20.2-16.aurora2, which also lets the Vulkan
+  renderer find the GPU on split render/display hardware.
+
+* Sat Dec 26 2026 aurora-silicon-dde <noreply@invalid> - 0.12.6-4.20261226gitd8e57fe.aurora5
+- Clear the whole render target when the render region is full. With
+  damage tracking, the clear of a preserved target was limited to the
+  viewport, which is smaller than a layer buffer whose size is not a whole
+  number of pixels. The uncleared rows and column showed as lines around
+  a cursor composited in software (magenta on Apple Silicon) on an output
+  with a smaller scale than the largest one.
+- Load the cursor image for the scale of the output that shows it instead
+  of the largest scale of all outputs, so the cursor is no longer scaled
+  down on the other outputs.
+
+* Sat Dec 26 2026 aurora-silicon-dde <noreply@invalid> - 0.12.6-4.20261226gitd8e57fe.aurora4
+- Keep the corner radius of a treeland-decoration context when its
+  wl_surface is mapped again. The initial sync of the deprecated
+  personalization protocol ran after the decoration adapter and reset the
+  radius, so popups and layer surfaces (the windowed launcher, the OSD)
+  had square corners, with border, content and background blur drawn on
+  the whole rectangle, from the second time they were shown.
+- Map the XF86Info keysym (evdev KEY_INFO) to Qt::Key_Info in the seat,
+  since the keysym table of Qt has no entry for it; a shortcut bound to
+  "Info" can now be triggered.
+- Reduce the backlight patch (aurora-0001): a request that carries both a
+  brightness and a color temperature for an output without a gamma LUT is
+  rejected as unsupported again, as in the unpatched compositor, instead of
+  being applied in part. The one hardware step tolerance on the backlight
+  write is kept.
+
 * Sat Dec 26 2026 mozixun <mozixun@fedoraproject.org> - 0.12.6-4.20261226gitd8e57fe
 - Rebase onto upstream Treeland 5cdc6ef05 (11 upstream commits): merge
   force-render damage handling and scene-range tests, adapt all output
