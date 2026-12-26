@@ -2,7 +2,7 @@
 
 Name:           dde-daemon
 Version:        6.3.2
-Release:        1%{?dist}
+Release:        1%{?dist}.aurora5
 Summary:        Daemon handling the DDE session settings
 License:        GPL-3.0-or-later
 URL:            https://github.com/linuxdeepin/dde-daemon
@@ -10,6 +10,10 @@ Source0:        %{url}/archive/%{version}/dde-daemon-%{version}.tar.gz
 Patch0:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/dde-daemon/01-skip-policy-regeneration.patch
 Patch1:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/dde-daemon/02-dde-api-6.3-wayland.patch
 Patch2:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/dde-daemon/03-bluetooth-headset-input.patch
+# aurora-silicon-dde: leave PipeWire filter streams where their owner linked them
+Patch100:       https://raw.githubusercontent.com/jhenrique09/Deepin-Desktop-Environment/refs/heads/aurora/dde-daemon/aurora-0001-audio-do-not-move-filter-streams.patch
+Patch101:       https://raw.githubusercontent.com/jhenrique09/Deepin-Desktop-Environment/refs/heads/aurora/dde-daemon/aurora-0002-audio-expose-filter-sinks-without-card.patch
+Patch102:       https://raw.githubusercontent.com/jhenrique09/Deepin-Desktop-Environment/refs/heads/aurora/dde-daemon/aurora-0003-audio-expose-filter-sources-without-card.patch
 Source1:        https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/dde-daemon/90-dde-daemon.preset
 Source2:        https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/dde-daemon/bluetooth-autoswitch-off.conf
 
@@ -143,6 +147,14 @@ glib-compile-schemas %{_datadir}/glib-2.0/schemas &>/dev/null || :
 glib-compile-schemas %{_datadir}/glib-2.0/schemas &>/dev/null || :
 
 %changelog
+* Sat Dec 26 2026 jhenrique09 <22119113+jhenrique09@users.noreply.github.com> - 6.3.2-1.aurora5
+- aurora-0001: test for the streams of PipeWire filters after the streams the
+  daemon manages itself. Under PipeWire the playback streams of
+  module-echo-cancel and module-remap-sink carry node.link-group as well, so
+  testing for it first stopped the daemon from parking the echo-cancel stream
+  on the null sink and from moving the mono remap stream to the selected
+  output. Add a unit test for the filter stream check.
+
 * Fri Dec 25 2026 mozixun <mozixun@fedoraproject.org> - 6.3.2-1
 - Update to 6.3.2.
 - Rebase the Bluetooth headset input fix onto upstream master 9efba109
