@@ -1,12 +1,17 @@
 Name:           deepin-system-monitor
 Version:        6.5.53
-Release:        1%{?dist}
+Release:        1%{?dist}.aurora1
 Summary:        System monitor for the Deepin desktop environment
 
 License:        GPL-3.0-or-later AND MIT AND LGPL-3.0-or-later
 URL:            https://github.com/linuxdeepin/deepin-system-monitor
 Source0:        %{url}/archive/%{version}/deepin-system-monitor-%{version}.tar.gz
 Patch0:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/deepin-system-monitor/01-skip-ts-convert.patch
+# Hardware sensors (hwmon) and the Apple AGX GPU: CPU temperature on the CPU
+# page and a new Sensors page.  Candidate for upstream.
+Patch1:         https://raw.githubusercontent.com/jhenrique09/Deepin-Desktop-Environment/refs/heads/aurora/deepin-system-monitor/aurora-0001-sensors-show-hardware-sensors-and-cpu-temperature.patch
+# Brazilian Portuguese for the strings of Patch1.  Not for upstream.
+Patch2:         https://raw.githubusercontent.com/jhenrique09/Deepin-Desktop-Environment/refs/heads/aurora/deepin-system-monitor/aurora-0002-translations-pt_BR-for-the-sensors-page.patch
 
 BuildRequires:  cmake
 BuildRequires:  gcc-c++
@@ -101,6 +106,11 @@ system load in the panel.
 %{_datadir}/polkit-1/actions/org.deepin.deepin-system-monitor-system-server.policy
 
 %changelog
+* Sat Dec 26 2026 aurora-silicon-dde <noreply@invalid> - 6.5.53-1.aurora1
+- Show the hardware sensors (hwmon): CPU temperature on the CPU page and a
+  Sensors page with fans, power, temperatures, voltages, currents and the
+  Apple AGX GPU.
+
 * Wed Dec 16 2026 mozixun <mozixun@fedoraproject.org> - 6.5.53-1
 - Update to 6.5.53.
 - Drop 02-system-monitor-tray-carrier.patch.  Upstream now makes the V3
