@@ -1,6 +1,6 @@
 Name:           ddm
 Version:        0.5.0
-Release:        20%{?dist}
+Release:        20%{?dist}.aurora1
 Summary:        Deepin Display Manager
 License:        GPL-2.0-or-later
 URL:            https://github.com/linuxdeepin/ddm
@@ -11,6 +11,9 @@ Source3:        https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Deskto
 Patch0:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/02e1bdb0b632479ff9d20479982c5abbba7abf84/ddm/01-fedora-kmscon-conflict.patch
 Patch1:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/ddm/02-ddm-session-lifecycle.patch
 Patch2:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/ddm/03-restart-treeland-on-logout.patch
+# aurora-silicon-dde: fingerprint unlock of the Treeland lock screen
+Source100:      https://raw.githubusercontent.com/jhenrique09/Deepin-Desktop-Environment/refs/heads/aurora/ddm/ddm-fingerprint.pam
+Patch100:       https://raw.githubusercontent.com/jhenrique09/Deepin-Desktop-Environment/refs/heads/aurora/ddm/aurora-0001-lockscreen-unlock-a-locked-session-with-a-fingerprint.patch
 
 BuildRequires:  cmake
 BuildRequires:  gcc-c++
@@ -47,6 +50,8 @@ with the Treeland compositor.
 %package        devel
 Summary:        Development files for %{name}
 Requires:       %{name}%{?_isa} = %{version}-%{release}
+# Messages.h carries the fingerprint messages Treeland is built against.
+Provides:       ddm-devel(fingerprint-unlock) = 1
 
 %description    devel
 This package contains development files for %{name}.
@@ -63,6 +68,7 @@ This package contains development files for %{name}.
 install -Dm644 %{SOURCE1} %{buildroot}%{_presetdir}/90-ddm.preset
 install -Dm644 %{SOURCE2} %{buildroot}%{_sysconfdir}/pam.d/ddm
 install -Dm644 %{SOURCE3} %{buildroot}%{_sysconfdir}/pam.d/ddm-autologin
+install -Dm644 %{SOURCE100} %{buildroot}%{_sysconfdir}/pam.d/ddm-fingerprint
 
 %post
 %systemd_post ddm.service
@@ -86,6 +92,7 @@ install -Dm644 %{SOURCE3} %{buildroot}%{_sysconfdir}/pam.d/ddm-autologin
 %{_tmpfilesdir}/ddm.conf
 %config(noreplace) %{_sysconfdir}/pam.d/ddm
 %config(noreplace) %{_sysconfdir}/pam.d/ddm-autologin
+%config(noreplace) %{_sysconfdir}/pam.d/ddm-fingerprint
 %config(noreplace) %{_sysconfdir}/dbus-1/system.d/org.freedesktop.DisplayManager.conf
 %config(noreplace) %{_sysconfdir}/dbus-1/system.d/org.deepin.DisplayManager.conf
 %{_datadir}/ddm/
@@ -98,6 +105,13 @@ install -Dm644 %{SOURCE3} %{buildroot}%{_sysconfdir}/pam.d/ddm-autologin
 %{_libdir}/cmake/DDM/
 
 %changelog
+* Fri Dec 25 2026 aurora-silicon-dde <noreply@invalid> - 0.5.0-20.aurora1
+- Unlock a locked Treeland session with a fingerprint or the password.  The
+  greeter asks for a fingerprint conversation for the owner of the locked
+  session; ddm runs it in a helper on the new "ddm-fingerprint" PAM service,
+  next to the unchanged password check, and unlocks on a PAM success of
+  either.  The login screen keeps asking for the password only.
+
 * Fri Dec 18 2026 mozixun <mozixun@fedoraproject.org> - 0.5.0-20
 - Provide service(graphical-login) so Anaconda discovers DDM as the
   graphical login manager and sets graphical.target.
