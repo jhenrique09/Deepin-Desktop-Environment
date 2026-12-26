@@ -82,7 +82,5 @@ was built on x86_64.
 
 All of them, the new packages included, are installed and in use on the one
 machine this was done on, a MacBook Pro (M1 Max) with the Treeland session.
-There are two exceptions, built and not installed: the
-`aurora-dde-platform-vulkan` subpackage and `aurora-camera-denoise`. For the
-latter, the daemon from the built package was run in place of the installed
-service, and the patched WirePlumber script is in use as a user override.
+The `aurora-dde-platform-vulkan` subpackage is the exception: it was built
+and not installed.
