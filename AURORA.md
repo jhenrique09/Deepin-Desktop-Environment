@@ -32,6 +32,23 @@ Silicon DDE changes".
 | [deepin-system-monitor](deepin-system-monitor/README.md) | `6.5.53-1.aurora1` | Sensors page and CPU temperature | Not yet |
 | deepin-terminal | `6.5.43-3` | Color schemes missing from the package (spec only) | [Fedora-Remix-DDE/Deepin-Desktop-Environment#2](https://github.com/Fedora-Remix-DDE/Deepin-Desktop-Environment/pull/2) |
 
+## A package of the Aurora repository
+
+`aurora-camera-denoise` is not a DDE package and is not in the Remix. It
+comes from the Aurora repository, and it is here because the browser
+problems below also happen in a DDE session and are not in an Aurora release
+yet. The spec is the one of
+[aurora-silicon/fedora-aurora](https://github.com/aurora-silicon/fedora-aurora)
+at release 19, plus the patches.
+
+| Package | Release | What it fixes | Sent upstream |
+|---|---|---|---|
+| [aurora-camera-denoise](aurora-camera-denoise/README.md) | `0.1.0-19.aurora1` | Firefox crashes when it opens the camera on WirePlumber 0.5.19, and lists a second camera, "Camera denoise input", while the camera is in use | [aurora-silicon/camera-denoise#52](https://github.com/aurora-silicon/camera-denoise/pull/52), [#54](https://github.com/aurora-silicon/camera-denoise/pull/54) |
+
+A newer release in the Aurora repository replaces this build unless the
+repository of this branch has a higher priority. Drop the package when Aurora
+ships both changes; until then, redo it on top of each new Aurora release.
+
 ## New packages
 
 Packages of this project that the Remix does not have. Each directory holds
@@ -65,5 +82,7 @@ was built on x86_64.
 
 All of them, the new packages included, are installed and in use on the one
 machine this was done on, a MacBook Pro (M1 Max) with the Treeland session.
-The `aurora-dde-platform-vulkan` subpackage is the exception: it was built
-and not installed.
+There are two exceptions, built and not installed: the
+`aurora-dde-platform-vulkan` subpackage and `aurora-camera-denoise`. For the
+latter, the daemon from the built package was run in place of the installed
+service, and the patched WirePlumber script is in use as a user override.
