@@ -32,30 +32,38 @@ Silicon DDE changes".
 | [deepin-system-monitor](deepin-system-monitor/README.md) | `6.5.53-1.aurora1` | Sensors page and CPU temperature | Not yet |
 | deepin-terminal | `6.5.43-3` | Color schemes missing from the package (spec only) | [Fedora-Remix-DDE/Deepin-Desktop-Environment#2](https://github.com/Fedora-Remix-DDE/Deepin-Desktop-Environment/pull/2) |
 
+## New packages
+
+Packages of this project that the Remix does not have. Each directory holds
+the whole source next to the spec. The three that are built from a tarball
+also carry it, written with fixed timestamps from the same files, because
+the Copr needs a URL to download.
+
+| Package | Version | What it is |
+|---|---|---|
+| [dde-fprintd-bridge](dde-fprintd-bridge/README.md) | `0.4.0-1` | The fingerprint service the accounts page of `dde-control-center` talks to, on top of fprintd. Without it the fingerprint page stays hidden |
+| [aurora-dde-whitepoint](aurora-dde-whitepoint/README.md) | `0.1.0-1` | Follows the ambient light sensor and sets the white point of the screens through the protocol added to `treeland` |
+| [aurora-dde-platform](aurora-dde-platform/README.md) | `0.1.0-1` | Apple Silicon configuration for DDE on Aurora: notch and boot splash for ddm, default shortcuts, power button. Has the `vulkan` subpackage |
+| [aurora-dde-trackpad](aurora-dde-trackpad/README.md) | `0.1.0-1` | Click settings of the Force Touch trackpad, with Aurora's helper |
+| [aurora-dde-trackpad-dcc](aurora-dde-trackpad-dcc/README.md) | `0.1.0-1` | The same settings in the Touchpad page of `dde-control-center` |
+
+`aurora-dde-platform` and `aurora-dde-trackpad` require `aurora-platform`,
+and `aurora-dde-trackpad-dcc` requires `aurora-dde-trackpad`, so these three
+only install on a system with the Aurora repository.
+
 ## Building
 
 As in the [README](README.md): `copr-cli build <project> <dir>/<name>.spec`.
 `treeland` needs `ddm` and `dde-wlroots` from this branch in the buildroot,
-so build those two first.
+so build those two first. `aurora-dde-trackpad-dcc` builds against
+`dde-control-center`.
 
 ## Testing
 
-Every package was built for Fedora 45 on aarch64 from these patches. Nothing
+Every package was built for Fedora 45 on aarch64 from these files. Nothing
 was built on x86_64.
 
-All of them except one run on the one machine this was done on, a MacBook Pro
-(M1 Max) with the Treeland session. The exception is `dde-control-center`:
-the machine runs `.aurora7`, and the last two patches (`aurora-0009` and
-`aurora-0010`, release `.aurora9`) were built and tested in a container only.
-
-## Not in this branch
-
-New packages that some of these changes talk to. They have no directory in
-the Remix repository and are packaged elsewhere:
-
-- `dde-fprintd-bridge`: the fingerprint service behind the page of
-  `dde-control-center`. Without it the page stays hidden.
-- `aurora-dde-whitepoint`: follows the ambient light sensor and sets the
-  white point through the protocol added to `treeland`.
-- `aurora-dde-platform` and `aurora-dde-trackpad`: Apple Silicon
-  configuration and the trackpad helper.
+All of them, the new packages included, are installed and in use on the one
+machine this was done on, a MacBook Pro (M1 Max) with the Treeland session.
+The `aurora-dde-platform-vulkan` subpackage is the exception: it was built
+and not installed.
